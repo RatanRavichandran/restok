@@ -49,6 +49,16 @@ export function scanText(path, text, priv = { terms: [], allow: [] }) {
   return found;
 }
 
+/**
+ * History scan. Contributors' commit emails are their own business (GitHub shows them anyway),
+ * so author lines are only checked against your private terms.
+ */
+export function scanHistory(log, priv) {
+  const lines = log.split(/\r?\n/);
+  return scanText("(git history)", log, priv)
+    .filter((f) => !(f.rule === "gmail-address" && /^(author|committer) /.test(lines[f.line - 1])));
+}
+
 function main() {
   const git = (...args) => execFileSync("git", args, { encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
   const root = git("rev-parse", "--show-toplevel").trim();
@@ -67,8 +77,8 @@ function main() {
 
   // History, including commit messages and author/committer emails.
   if (git("rev-list", "--all").trim()) {
-    const log = git("log", "--all", "-p", "--no-color", "--format=commit %H%n%an <%ae>%n%cn <%ce>%n%B");
-    problems.push(...scanText("(git history)", log, priv));
+    const log = git("log", "--all", "-p", "--no-color", "--format=commit %H%nauthor %an <%ae>%ncommitter %cn <%ce>%n%B");
+    problems.push(...scanHistory(log, priv));
   }
 
   for (const p of problems) console.log(`${p.path}:${p.line}: ${p.rule}`);

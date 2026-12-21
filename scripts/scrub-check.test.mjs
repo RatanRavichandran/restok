@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { scanText, forbiddenPath, parsePrivate } from "./scrub-check.mjs";
+import { scanText, scanHistory, forbiddenPath, parsePrivate } from "./scrub-check.mjs";
 
 // Fixtures are built by concatenation so this file does not trip the check itself.
 const rules = (text, priv) => scanText("f.txt", text, priv).map((f) => f.rule);
@@ -41,4 +41,11 @@ test("forbids build output, keystores and per-deployment files", () => {
   for (const p of ["web/public/config.example.js", "web/firestore.rules.template", "web/.firebaserc.example", "android-widget/app/build.gradle.kts"]) {
     assert.equal(forbiddenPath(p), false, p);
   }
+});
+
+test("history: a contributor's gmail author line is fine, but private terms and secrets are not", () => {
+  const author = "author Some One <someone@" + "gmail.com>";
+  assert.deepEqual(scanHistory(author, parsePrivate("")), []);
+  assert.deepEqual(scanHistory(author, parsePrivate("someone")).map((f) => f.rule), ["private-term"]);
+  assert.deepEqual(scanHistory("+mail: someone@" + "gmail.com", parsePrivate("")).map((f) => f.rule), ["gmail-address"]);
 });
