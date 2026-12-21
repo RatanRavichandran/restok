@@ -2,11 +2,7 @@
 
 ![Tapping a fridge tag adds the item, and it shows up on a second phone](docs/img/demo.gif)
 
-<sub>The real app running on local emulators. The tag tap is simulated.</sub>
-
-**Run out of milk? Tap the fridge.** Tap your phone on an NFC sticker and the item lands on a shared household shopping list, live on everyone's phone. Self-hosted on your own Firebase project.
-
-Runs on Firebase's free tier **with no card**. Push notifications are the one optional extra that needs the pay-as-you-go plan (a card, though a household's usage normally stays within the free quota).
+**Run out of milk? Tap the fridge.** Tap your phone on an NFC sticker and the item lands on a shared household shopping list, live on everyone's phone. Self-hosted on your own Firebase project. Runs on Firebase's free tier.
 
 ## What you get
 
