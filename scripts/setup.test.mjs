@@ -113,3 +113,28 @@ test("--demo refuses to overwrite a real project's settings", () => {
   assert.notEqual(run.status, 0);
   assert.match(readFileSync(config, "utf8"), /my-real-project/);
 });
+
+test("accepts two-digit regions", () => {
+  assert.deepEqual(validateAnswers(answers({ location: "europe-west12" })), []);
+});
+
+test("copes with the whole console snippet, and lowercases the email like Firebase does", () => {
+  const root = sandbox();
+  const snippet = [
+    "// Import the functions you need from the SDKs you need",
+    'import { initializeApp } from "firebase/app";',
+    "// TODO: Add SDKs for Firebase products that you want to use",
+    "",
+    "// Your web app's Firebase configuration",
+    PASTED.trim(),
+    "",
+    "// Initialize Firebase",
+    "const app = initializeApp(firebaseConfig);",
+  ].join("\n");
+  // then: VAPID (empty), email, people, location
+  const input = `${snippet}\n\nHome@Example.com\nSam\nasia-south1\n`;
+  const run = spawnSync(process.execPath, [join(root, "scripts", "setup.mjs")], { input, encoding: "utf8" });
+  assert.equal(run.status, 0, run.stdout + run.stderr);
+  assert.equal(readFileSync(join(root, "web", "firestore.rules"), "utf8"), "email == 'home@example.com'");
+  assert.match(readFileSync(join(root, "web", "public", "config.js"), "utf8"), /PEOPLE = \["Sam"\]/);
+});

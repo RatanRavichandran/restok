@@ -32,7 +32,7 @@ export function validateAnswers({ firebaseConfig, householdEmail, people, locati
     errors.push(`Not a usable email: ${householdEmail}`);
   }
   if (!people.length) errors.push("Enter at least one name");
-  if (!/^(nam5|nam7|eur3|[a-z]+-[a-z]+\d)$/.test(location)) {
+  if (!/^(nam5|nam7|eur3|[a-z]+-[a-z]+\d+)$/.test(location)) {
     errors.push(`Unknown Firestore location: ${location} (examples: nam5, eur3, asia-south1)`);
   }
   return errors;
@@ -61,20 +61,24 @@ async function ask() {
   };
   const question = async (text, fallback = "") => {
     process.stdout.write(`${text}${fallback ? ` [${fallback}]` : ""}: `);
-    return (await next()).trim() || fallback;
+    let line = await next();
+    // Skip code left over from pasting the console's whole snippet.
+    while (/^\s*(\/\/|\/\*|import\s|const\s|<\/?script)/.test(line)) line = await next();
+    return line.trim() || fallback;
   };
 
   console.log("Paste the firebaseConfig block from the Firebase console, then press Enter on an empty line:");
   let block = "";
   for (;;) {
     const line = await next();
-    if (!line.trim() && block.includes("}")) break;
+    // Done at the first empty line after the config object. Two empty lines give up waiting for one.
+    if (!line.trim() && (/apiKey[^}]*\}/.test(block) || /\S[\s\S]*\n\n$/.test(block))) break;
     block += line + "\n";
   }
   const answers = {
     firebaseConfig: parseFirebaseConfig(block),
     vapidKey: await question("Web Push key pair (empty = no push notifications)"),
-    householdEmail: await question("Household login email", "household@example.com"),
+    householdEmail: (await question("Household login email", "household@example.com")).toLowerCase(),
     people: (await question("Names, comma separated", "Person 1, Person 2"))
       .split(",").map((p) => p.trim()).filter(Boolean),
     location: (await question("Firestore location (must match the console)")).toLowerCase(),
