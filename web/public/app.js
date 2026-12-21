@@ -1,6 +1,6 @@
 import { appSdk, authSdk, firestoreSdk, messagingSdk } from "./firebase-sdk.js";
 import { firebaseConfig, HOUSEHOLD_EMAIL, VAPID_KEY, PEOPLE } from "./config.js";
-import { cleanName, slug, planAdd, pushEnabled, usesEmulators } from "./items.js";
+import { cleanName, slug, planAdd, pushEnabled, usesEmulators, byTime } from "./items.js";
 
 const { initializeApp } = appSdk;
 const { getAuth, connectAuthEmulator, signInWithEmailAndPassword, onAuthStateChanged, signOut } = authSdk;
@@ -109,8 +109,8 @@ function listen() {
 }
 
 function render() {
-  const open = items.filter((i) => !i.checked).sort((a, b) => (a.addedAt?.seconds || 0) - (b.addedAt?.seconds || 0));
-  const done = items.filter((i) => i.checked).sort((a, b) => (b.updatedAt?.seconds || 0) - (a.updatedAt?.seconds || 0));
+  const open = items.filter((i) => !i.checked).sort(byTime("addedAt"));
+  const done = items.filter((i) => i.checked).sort(byTime("updatedAt")).reverse();
   $("open").innerHTML = open.map((i) => row(i, false)).join("");
   $("done").innerHTML = done.map((i) => row(i, true)).join("");
   $("emptyMsg").hidden = open.length > 0;

@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { slug, cleanName, planAdd, pushEnabled, usesEmulators } from "../public/items.js";
+import { slug, cleanName, planAdd, pushEnabled, usesEmulators, byTime } from "../public/items.js";
 
 test("slug ignores case, spacing and punctuation", () => {
   assert.equal(slug("  Brown   Bread! "), "brown-bread");
@@ -59,4 +59,10 @@ test("push needs a real VAPID key", () => {
 test("only demo- projects use the local emulators", () => {
   assert.equal(usesEmulators("demo-restok"), true);
   assert.equal(usesEmulators("my-demo-project"), false);
+});
+
+test("byTime orders items added within the same second", () => {
+  const later = { n: "bread", addedAt: { seconds: 10, nanoseconds: 800e6 } };
+  const earlier = { n: "eggs", addedAt: { seconds: 10, nanoseconds: 100e6 } };
+  assert.deepEqual([later, earlier].sort(byTime("addedAt")).map((i) => i.n), ["eggs", "bread"]);
 });

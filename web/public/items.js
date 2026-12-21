@@ -40,3 +40,9 @@ export function pushEnabled(vapidKey) {
 export function usesEmulators(projectId) {
   return String(projectId).startsWith("demo-");
 }
+
+/** Sort comparator on a Firestore timestamp field, oldest first. */
+export function byTime(field) {
+  const ms = (item) => (item[field] ? item[field].seconds * 1000 + item[field].nanoseconds / 1e6 : 0);
+  return (a, b) => ms(a) - ms(b);
+}
