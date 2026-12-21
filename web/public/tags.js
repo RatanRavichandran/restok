@@ -1,6 +1,6 @@
 // Tag programmer: builds the link for a product and writes it to an NFC tag using Web NFC (Chrome on Android).
 const $ = (id) => document.getElementById(id);
-const SUGGESTIONS = ["Milk", "Eggs", "Bread", "Curd", "Onions", "Tomatoes", "Potatoes", "Rice", "Atta", "Bananas"];
+const SUGGESTIONS = ["Milk", "Eggs", "Bread", "Butter", "Coffee", "Onions", "Tomatoes", "Potatoes", "Rice", "Bananas"];
 
 let ctl = null; // AbortController for the current NFC operation
 

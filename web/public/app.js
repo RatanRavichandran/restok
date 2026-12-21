@@ -1,16 +1,15 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
-import {
-  getAuth, signInWithEmailAndPassword, onAuthStateChanged, signOut,
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
-import {
-  initializeFirestore, persistentLocalCache, persistentMultipleTabManager,
+import { appSdk, authSdk, firestoreSdk, messagingSdk } from "./firebase-sdk.js";
+import { firebaseConfig, HOUSEHOLD_EMAIL, VAPID_KEY, PEOPLE } from "./config.js";
+import { cleanName, slug, planAdd, pushEnabled, usesEmulators } from "./items.js";
+
+const { initializeApp } = appSdk;
+const { getAuth, connectAuthEmulator, signInWithEmailAndPassword, onAuthStateChanged, signOut } = authSdk;
+const {
+  initializeFirestore, connectFirestoreEmulator, persistentLocalCache, persistentMultipleTabManager,
   collection, doc, onSnapshot, runTransaction, setDoc, updateDoc, deleteDoc,
   serverTimestamp, writeBatch,
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
-import {
-  getMessaging, getToken, onMessage, isSupported,
-} from "https://www.gstatic.com/firebasejs/10.14.1/firebase-messaging.js";
-import { firebaseConfig, HOUSEHOLD_EMAIL, VAPID_KEY, PEOPLE } from "./config.js";
+} = firestoreSdk;
+const { getMessaging, getToken, onMessage, isSupported } = messagingSdk;
 
 const app = initializeApp(firebaseConfig);
 const auth = getAuth(app);
@@ -18,6 +17,11 @@ const auth = getAuth(app);
 const db = initializeFirestore(app, {
   localCache: persistentLocalCache({ tabManager: persistentMultipleTabManager() }),
 });
+// Local development: a "demo-" project id talks to `firebase emulators:start`.
+if (usesEmulators(firebaseConfig.projectId)) {
+  connectAuthEmulator(auth, `http://${location.hostname}:9099`, { disableWarnings: true });
+  connectFirestoreEmulator(db, location.hostname, 8080);
+}
 const itemsCol = collection(db, "items");
 
 const $ = (id) => document.getElementById(id);
@@ -25,13 +29,6 @@ let me = localStorage.getItem("person") || "";
 let started = false;
 
 /* ---------- helpers ---------- */
-function slug(name) {
-  const s = name.trim().toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "");
-  if (s) return s;
-  let h = 0; // non-latin names: stable hash fallback
-  for (const ch of name.trim().toLowerCase()) h = (h * 31 + ch.codePointAt(0)) >>> 0;
-  return "item-" + h.toString(36);
-}
 function esc(s) {
   return String(s).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
 }
@@ -121,15 +118,17 @@ function render() {
 }
 
 function row(i, isDone) {
+  const id = esc(i.id);
+  const count = Number(i.qty) || 1;
   const qty = isDone
     ? ""
-    : `<div class="qty"><button data-act="dec" data-id="${i.id}" aria-label="less">−</button><span>${i.qty || 1}</span><button data-act="inc" data-id="${i.id}" aria-label="more">+</button></div>`;
+    : `<div class="qty"><button data-act="dec" data-id="${id}" aria-label="less">−</button><span>${count}</span><button data-act="inc" data-id="${id}" aria-label="more">+</button></div>`;
   const meta = `${esc(i.lastBy || i.addedBy || "")} · ${when(i.updatedAt || i.addedAt)}`;
   return `<li class="${isDone ? "done" : ""}">
-    <button class="tick" data-act="toggle" data-id="${i.id}" aria-label="check off">${isDone ? "✓" : ""}</button>
-    <div class="body"><div class="name">${esc(i.name)}${isDone && i.qty > 1 ? " ×" + i.qty : ""}</div><div class="meta">${meta}</div></div>
+    <button class="tick" data-act="toggle" data-id="${id}" aria-label="check off">${isDone ? "✓" : ""}</button>
+    <div class="body"><div class="name">${esc(i.name)}${isDone && count > 1 ? " ×" + count : ""}</div><div class="meta">${meta}</div></div>
     ${qty}
-    <button class="del" data-act="del" data-id="${i.id}" aria-label="remove">✕</button>
+    <button class="del" data-act="del" data-id="${id}" aria-label="remove">✕</button>
   </li>`;
 }
 
@@ -168,25 +167,15 @@ $("addForm").addEventListener("submit", async (e) => {
 /* ---------- adding items (manual + NFC) ---------- */
 // Tap on an existing unchecked item => qty + 1. Tap on a checked item => it's needed again (qty 1).
 async function addItem(rawName) {
-  const name = rawName.trim().replace(/\s+/g, " ").slice(0, 60);
+  const name = cleanName(rawName);
   if (!name) return;
   const ref = doc(db, "items", slug(name));
   try {
-    let qty = 1;
-    await runTransaction(db, async (tx) => {
+    const qty = await runTransaction(db, async (tx) => {
       const snap = await tx.get(ref);
-      const now = serverTimestamp();
-      if (!snap.exists()) {
-        tx.set(ref, { name, qty: 1, checked: false, addedBy: me, lastBy: me, addedAt: now, updatedAt: now });
-      } else {
-        const d = snap.data();
-        if (d.checked) {
-          tx.update(ref, { qty: 1, checked: false, lastBy: me, addedAt: now, updatedAt: now });
-        } else {
-          qty = (d.qty || 1) + 1;
-          tx.update(ref, { qty, lastBy: me, updatedAt: now });
-        }
-      }
+      const plan = planAdd(snap.exists() ? snap.data() : null, name, me, serverTimestamp());
+      tx[plan.type](ref, plan.data);
+      return plan.qty;
     });
     toast(qty > 1 ? `${name} ×${qty}` : `Added ${name}`);
   } catch (err) {
@@ -210,6 +199,7 @@ async function handleTagTap() {
 
 /* ---------- push notifications ---------- */
 async function setupPush() {
+  if (!pushEnabled(VAPID_KEY)) return; // push is optional
   if (!(await isSupported().catch(() => false)) || !("Notification" in window)) return;
   if (Notification.permission === "granted") registerPush();
   else if (Notification.permission === "default") $("bell").hidden = false;

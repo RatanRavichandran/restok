@@ -1,12 +1,17 @@
 rules_version = '2';
+// Template. scripts/setup.mjs fills in the household email and writes firestore.rules.
 service cloud.firestore {
   match /databases/{database}/documents {
-    // Only the signed-in household account can read or write anything.
+    // Only the one household account. Checking the email means that even if sign-up
+    // is left enabled by mistake, a stranger's new account gets nothing.
+    function isHousehold() {
+      return request.auth != null && request.auth.token.email == '__HOUSEHOLD_EMAIL__';
+    }
     match /items/{id} {
-      allow read, write: if request.auth != null;
+      allow read, write: if isHousehold();
     }
     match /devices/{id} {
-      allow read, write: if request.auth != null;
+      allow read, write: if isHousehold();
     }
     match /{document=**} {
       allow read, write: if false;
