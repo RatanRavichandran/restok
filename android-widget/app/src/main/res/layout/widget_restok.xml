@@ -17,8 +17,8 @@
             android:layout_width="0dp"
             android:layout_height="wrap_content"
             android:layout_weight="1"
-            android:text="Restok"
-            android:textColor="#FFFFFF"
+            android:text="@string/widget_title"
+            android:textColor="@color/widget_text"
             android:textSize="16sp"
             android:textStyle="bold" />
 
@@ -26,9 +26,10 @@
             android:id="@+id/refresh"
             android:layout_width="28dp"
             android:layout_height="28dp"
-            android:contentDescription="Refresh"
+            android:contentDescription="@string/refresh"
             android:padding="4dp"
-            android:src="@android:drawable/ic_popup_sync" />
+            android:src="@android:drawable/ic_popup_sync"
+            android:tint="@color/widget_muted" />
     </LinearLayout>
 
     <ListView
@@ -44,7 +45,7 @@
         android:layout_width="match_parent"
         android:layout_height="match_parent"
         android:gravity="center"
-        android:text="Nothing needed"
-        android:textColor="#B0B3BA"
+        android:text="@string/nothing_needed"
+        android:textColor="@color/widget_muted"
         android:textSize="14sp" />
 </LinearLayout>

@@ -4,11 +4,29 @@ import android.content.Context
 import org.json.JSONArray
 import org.json.JSONObject
 
-data class Row(val name: String, val qty: Int)
-
-/** Keeps only a refresh token (never the passcode), the short-lived id token, and the last list. */
+/**
+ * Two separate files on purpose:
+ *  - "settings": which Firebase project to talk to. Kept when the phone is signed out.
+ *  - "session": refresh token (never the passcode), short-lived id token and the last list.
+ */
 object Store {
-    private fun p(c: Context) = c.getSharedPreferences("restok", Context.MODE_PRIVATE)
+    private fun settingsFile(c: Context) = c.getSharedPreferences("settings", Context.MODE_PRIVATE)
+    private fun p(c: Context) = c.getSharedPreferences("session", Context.MODE_PRIVATE)
+
+    fun settings(c: Context): Settings? {
+        val s = settingsFile(c)
+        val apiKey = s.getString("apiKey", null) ?: return null
+        return Settings(
+            apiKey, s.getString("projectId", "")!!, s.getString("email", "")!!, s.getString("appUrl", "")!!
+        )
+    }
+
+    fun saveSettings(c: Context, s: Settings) {
+        settingsFile(c).edit()
+            .putString("apiKey", s.apiKey).putString("projectId", s.projectId)
+            .putString("email", s.email).putString("appUrl", s.appUrl)
+            .apply()
+    }
 
     fun isLoggedIn(c: Context) = !p(c).getString("refresh", null).isNullOrEmpty()
     fun refreshToken(c: Context) = p(c).getString("refresh", null)
@@ -23,7 +41,8 @@ object Store {
             .apply()
     }
 
-    fun clear(c: Context) = p(c).edit().clear().apply()
+    /** Signs the phone out. Settings stay, so only the passcode has to be typed again. */
+    fun signOut(c: Context) = p(c).edit().clear().apply()
 
     fun saveRows(c: Context, rows: List<Row>) {
         val a = JSONArray()

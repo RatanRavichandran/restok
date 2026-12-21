@@ -35,7 +35,9 @@ class RestokWidget : AppWidgetProvider() {
         v.setRemoteAdapter(R.id.list, svc)
         v.setEmptyView(R.id.list, R.id.empty)
 
+        // A fresh task, so a settings screen left open does not swallow the tap.
         val open = Intent(ctx, SetupActivity::class.java)
+            .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_CLEAR_TASK)
         v.setOnClickPendingIntent(
             R.id.title,
             PendingIntent.getActivity(ctx, 0, open, PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)

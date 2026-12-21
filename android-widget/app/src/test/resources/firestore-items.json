@@ -1,0 +1,27 @@
+{
+  "documents": [
+    {
+      "name": "projects/demo-restok/databases/(default)/documents/items/eggs",
+      "fields": {
+        "name": { "stringValue": "Eggs" },
+        "qty": { "integerValue": "3" },
+        "checked": { "booleanValue": false },
+        "addedAt": { "timestampValue": "2026-01-02T10:00:00.500Z" }
+      }
+    },
+    {
+      "name": "projects/demo-restok/databases/(default)/documents/items/milk",
+      "fields": {
+        "name": { "stringValue": "Milk" },
+        "checked": { "booleanValue": false },
+        "addedAt": { "timestampValue": "2026-01-02T10:00:00Z" }
+      }
+    },
+    {
+      "name": "projects/demo-restok/databases/(default)/documents/items/bread",
+      "fields": { "name": { "stringValue": "Bread" }, "checked": { "booleanValue": true } }
+    },
+    { "name": "projects/demo-restok/databases/(default)/documents/items/empty" }
+  ],
+  "nextPageToken": "page-2"
+}

@@ -14,12 +14,12 @@ class WidgetService : RemoteViewsService() {
         // Runs on a binder thread, so blocking network calls are allowed here.
         override fun onDataSetChanged() {
             rows = try {
-                if (!Store.isLoggedIn(ctx)) listOf(Row("Tap to sign in", 0))
+                if (!Store.isLoggedIn(ctx)) listOf(Row(ctx.getString(R.string.tap_to_sign_in), 0))
                 else Api.fetchOpenItems(ctx).also { Store.saveRows(ctx, it) }
             } catch (e: Api.NeedLogin) {
-                listOf(Row("Tap to sign in", 0))
+                listOf(Row(ctx.getString(R.string.tap_to_sign_in), 0))
             } catch (e: Exception) {
-                Store.cachedRows(ctx).ifEmpty { listOf(Row("Can't reach server", 0)) }
+                Store.cachedRows(ctx).ifEmpty { listOf(Row(ctx.getString(R.string.cant_reach), 0)) }
             }
         }
 

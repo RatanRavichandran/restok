@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- fridge with a door split and two handles, plus a tap ripple -->
+    <path android:fillColor="#FFFFFF" android:pathData="M37,27h24a5,5 0 0 1 5,5v44a5,5 0 0 1 -5,5h-24a5,5 0 0 1 -5,-5v-44a5,5 0 0 1 5,-5z" />
+    <path android:fillColor="#1F6F5C" android:pathData="M32,46h34v3h-34z M37,34h3v8h-3z M37,54h3v12h-3z" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="3.5" android:strokeLineCap="round" android:fillColor="#00000000" android:pathData="M71,46a11,11 0 0 1 0,16" />
+    <path android:strokeColor="#FFFFFF" android:strokeWidth="3.5" android:strokeLineCap="round" android:fillColor="#00000000" android:pathData="M76,40a19,19 0 0 1 0,28" />
+</vector>

@@ -1,4 +1,28 @@
 <resources>
     <string name="app_name">Restok</string>
     <string name="widget_desc">Shows what the household still needs to buy</string>
+    <string name="setup_title">Set up Restok</string>
+    <string name="setup_intro">Enter these once. They are the values in your web app\'s config.js.</string>
+    <string name="hint_api_key">Firebase API key (apiKey)</string>
+    <string name="hint_project_id">Project ID (projectId)</string>
+    <string name="hint_email">Household email</string>
+    <string name="default_email" translatable="false">household@example.com</string>
+    <string name="hint_app_url">App address, like your-project.web.app</string>
+    <string name="hint_passcode">Household passcode</string>
+    <string name="sign_in">Sign in</string>
+    <string name="signed_in">Signed in. Add the Restok widget from your home screen.</string>
+    <string name="open_list">Open shopping list</string>
+    <string name="change_settings">Change settings</string>
+    <string name="check_this">Check this value</string>
+    <string name="wrong_passcode">Wrong passcode or household email.</string>
+    <string name="bad_api_key">That API key is not valid.</string>
+    <string name="bad_project">Signed in, but could not read the list. Check the project ID and household email, and that the security rules are deployed.</string>
+    <string name="no_connection">No connection. Try again.</string>
+    <string name="signed_in_toast">Signed in. Now add the widget from your home screen.</string>
+    <string name="no_browser">No browser found to open the list.</string>
+    <string name="tap_to_sign_in">Tap to sign in</string>
+    <string name="cant_reach">Can\'t reach server</string>
+    <string name="nothing_needed">Nothing needed</string>
+    <string name="refresh">Refresh</string>
+    <string name="widget_title">Restok</string>
 </resources>
