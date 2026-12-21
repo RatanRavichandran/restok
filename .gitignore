@@ -1,0 +1,24 @@
+# Your deployment (written by scripts/setup.mjs) - never commit
+web/.firebaserc
+web/public/config.js
+web/functions/config.json
+web/firestore.rules
+
+# Secrets
+*.keystore
+*.jks
+google-services.json
+.env
+.env.*
+.scrub-private
+
+# Build output and local state
+node_modules/
+build/
+.gradle/
+.kotlin/
+.idea/
+.firebase/
+local.properties
+*.log
+.superpowers/

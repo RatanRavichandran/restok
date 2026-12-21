@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#1f6f5c">
+  <link rel="stylesheet" href="/style.css">
+  <title>Program NFC tags</title>
+</head>
+<body>
+  <div class="page">
+    <h1 style="margin:0">Program NFC tags</h1>
+    <p style="margin:0;color:var(--muted)">Open this page in <b>Chrome on Android</b>. Type the product name, tap Write, then hold the phone to a blank tag.</p>
+
+    <div class="card">
+      <label for="name"><b>Product name</b></label>
+      <input id="name" placeholder="e.g. Milk" maxlength="60" autocomplete="off">
+      <div class="row" id="suggest"></div>
+      <div class="url" id="url">https://…</div>
+      <div class="row">
+        <button class="primary" id="write">Write to tag</button>
+        <button class="ghost" id="read">Read / verify tag</button>
+        <button class="ghost" id="cancel" hidden>Cancel</button>
+        <button class="ghost" id="copy">Copy link</button>
+      </div>
+      <div id="status" class="status"></div>
+    </div>
+
+    <div class="card" id="noNfc" hidden>
+      <b>Web NFC isn't available here.</b>
+      <span>Use Chrome on an Android phone with NFC on, or write the link above with the "NFC Tools" app instead (see the guide).</span>
+    </div>
+  </div>
+  <script type="module" src="/tags.js"></script>
+</body>
+</html>

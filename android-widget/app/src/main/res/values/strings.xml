@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">Restok</string>
+    <string name="widget_desc">Shows what the household still needs to buy</string>
+</resources>
